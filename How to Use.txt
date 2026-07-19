@@ -1,0 +1,272 @@
+==============================================================================
+ HOW TO USE THIS TEMPLATE
+==============================================================================
+
+A reusable project template that makes AI coding agents (Cursor + Claude Code)
+behave CONSISTENTLY across IDEs and people, work with ANY stack (web / mobile /
+desktop / backend / full-stack), and use FEWER TOKENS by keeping the project's
+memory in an Obsidian vault instead of re-reading the whole codebase each time.
+
+You do NOT need to learn Obsidian or edit the vault by hand. The agents maintain
+it. You can open it to look, but you never have to.
+
+
+------------------------------------------------------------------------------
+ 1. THE BIG PICTURE (3 pieces)
+------------------------------------------------------------------------------
+
+1) project.yml         -> You declare your stack here (or leave it; defaults work).
+2) Vault/ (Obsidian)   -> The project's "memory". Agents read it first, maintain
+                          it themselves. Human-optional.
+3) AGENTS.md           -> The shared rulebook every agent follows. .cursor/ and
+                          .claude/ just point to it, so every IDE/teammate behaves
+                          the same.
+
+
+------------------------------------------------------------------------------
+ 2. FIRST-TIME SETUP
+------------------------------------------------------------------------------
+
+a) Copy this whole "Template" folder into your new (or existing) project, OR work
+   directly inside it.
+
+b) Fix the two hard-coded vault paths so MCP can find the vault:
+     - .mcp.json           (used by Claude Code)
+     - .cursor/mcp.json    (used by Cursor)
+   Change the path "D:\\Learnings\\Template\\Vault" to wherever your Vault folder
+   actually lives.
+
+c) (Optional) Tools that power the extras:
+     - Node.js (for "npx" MCP servers and the markdown hook)   -> already needed
+     - uv / uvx (for the "git" and "fetch" MCP servers)        -> optional
+   Nothing breaks if these are missing; those features just stay off.
+
+d) Open the project:
+     - Cursor:        File > Open Folder > the Template folder.
+     - Claude Code:   run "claude" from inside the Template folder.
+     - Obsidian:      (optional) Open folder as vault > pick the "Vault" folder.
+
+
+------------------------------------------------------------------------------
+ 3. DECLARE YOUR STACK (project.yml) -- OPTIONAL
+------------------------------------------------------------------------------
+
+Open project.yml and set what you know. EVERYTHING is optional:
+  - Leave a value as "auto" (or empty) and the agent detects it from your files.
+  - If it can't detect, the "defaults:" block at the bottom is used.
+  - With NOTHING filled in you still get a working full-stack setup
+    (React + Vite + Tailwind front, Express + Prisma + Postgres back).
+
+Key fields:
+  project.type   -> fullstack | frontend | mobile | desktop | backend | api |
+                    library | cli
+  frontend.platform   -> web | mobile | desktop
+  frontend.framework  -> web: react/next/vue/svelte/angular
+                         mobile: react-native/expo
+                         desktop: electron/tauri
+  backend.*           -> language, framework, database, orm
+  ui.mode             -> none (no UI) | agent (AI builds UI) | figma (build from
+                         a Figma file/link in ui.figma)
+  architecture.*      -> pattern, api_style (rest/graphql/trpc), monorepo
+
+Examples:
+  - Plain REST API:        project.type: backend     (set backend.*)
+  - Mobile app + server:   project.type: fullstack   (frontend.platform: mobile)
+  - Desktop tool:          project.type: desktop     (frontend.framework: electron)
+  - Build UI from Figma:   ui.mode: figma            (ui.figma: <link or path>)
+
+
+------------------------------------------------------------------------------
+ 4. THE VAULT (the token saver) -- you don't edit this
+------------------------------------------------------------------------------
+
+Folder: Vault/
+The agents read Vault/Context/ BEFORE scanning your code, and keep it updated.
+
+  Vault/Context/Tech Stack.md      -> resolved stack (front + back tiers)
+  Vault/Context/Architecture.md    -> how the system is shaped
+  Vault/Context/Module Map.md      -> where everything lives (the navigation map)
+  Vault/Context/Conventions.md     -> the canonical coding conventions
+  Vault/Context/API Contracts.md   -> endpoints / interfaces
+  Vault/Context/Domain Glossary.md -> shared vocabulary
+  Vault/Decisions/                 -> ADRs (records of important choices)
+
+You can open the Vault in Obsidian to browse the graph/notes, but it's only a
+viewer. The agents work with the underlying markdown directly.
+
+
+------------------------------------------------------------------------------
+ 5. PLAN BEFORE YOU BUILD (.docs/ prompt lists)
+------------------------------------------------------------------------------
+
+Whenever you hand the agent REQUIREMENTS for a new project, module, or big
+feature, it plans first instead of jumping straight into code. Say:
+
+  /plan <paste your requirements>
+
+The agent creates a .docs/ folder (inside the actual project you're building,
+not inside this Template) with whichever of these apply:
+
+  .docs/frontend_prompt_list.md
+  .docs/backend_prompt_list.md
+  .docs/mobile_prompt_list.md
+
+Each file works like a DATABASE MIGRATION LOG:
+
+  - A REGISTRY TABLE at the top: sequential codes (FE-0001, BE-0001, ...),
+    grouped into scopes (S0, S1, S2, ...), each with [ ] PENDING / [x] DONE.
+  - One BOXED PROMPT BLOCK per code below it: exact files to create, what it
+    depends on, what comes next, and how to verify it worked.
+
+Why this matters for MULTIPLE PEOPLE working on the same project:
+  - Everyone reads the SAME registry to see what's done and what's next.
+  - You claim the LOWEST [ ] PENDING code in your area, mark it
+    [~] IN PROGRESS (your initials), and commit that one-line change right
+    away so nobody else duplicates your work.
+  - When done, flip it to [x] DONE and commit again.
+  - Forgot something? Insert it later with a letter suffix, e.g. BE-0009A,
+    right after the code it follows -- no renumbering everything else.
+
+IMPORTANT: generating the plan does NOT start building anything. The agent
+waits for you to say "execute" or name a specific prompt code before it
+writes real implementation code.
+
+
+------------------------------------------------------------------------------
+ 6. DAY-TO-DAY: COMMANDS
+------------------------------------------------------------------------------
+
+In Cursor type "/" in chat; in Claude Code type "/". Same commands in both:
+
+  /plan           Turn requirements into a trackable .docs/ prompt plan (do this
+                  FIRST for any new project/module/feature -- see section 5).
+  /context        Load the project context (do this at the start of a task).
+  /init           Bootstrap an empty repo into a runnable project from project.yml.
+  /scaffold       Add a feature (front, back, or full-stack) the project's way.
+  /test           Run the right tests for the stack (unit / component / e2e).
+  /debug          Debug a failure systematically, then add a regression test.
+  /review         Review a diff against the project's conventions + architecture.
+  /commit         Propose a commit message (Conventional Commits by default).
+  /adr            Record an architecture decision.
+  /sync-context   Update the vault memory after changes (do this when finishing).
+
+Typical flow (new project):
+  /plan <requirements>  ->  execute a prompt  ->  /test  ->  /review  ->
+  /commit  ->  /sync-context  ->  repeat for the next pending prompt
+
+Typical flow (small task on existing code):
+  /context  ->  /scaffold "add user login"  ->  /test  ->  /review  ->
+  /commit  ->  /sync-context
+
+
+------------------------------------------------------------------------------
+ 7. DAY-TO-DAY: SKILLS (15)
+------------------------------------------------------------------------------
+
+Skills are deeper playbooks the agent follows. Invoke by name, e.g.:
+  "Use the scaffold-feature skill to add a checkout page."
+
+  write-prompt-plan   Turn requirements into a trackable .docs/ prompt plan.
+  load-context        Read project.yml + vault before working.
+  update-context      Refresh the vault memory after changes.
+  bootstrap-project   Greenfield init for the declared tiers/platform.
+  scaffold-feature    Add a feature across the relevant tiers.
+  run-tests           Stack-aware unit/component/e2e testing.
+  debug-issue         Evidence-first debugging.
+  review-changes      Convention/architecture/security review.
+  refactor            Safe, behavior-preserving changes.
+  add-dependency      Add a library the right way for the package manager.
+  db-migration        Create/apply DB migrations per the ORM.
+  write-commit        Conventional Commit messages.
+  generate-docs       Keep README / API Contracts / docstrings in sync.
+  record-decision     Write an ADR.
+  build-ui            Build UI per ui.mode (none / agent / figma) and platform.
+
+
+------------------------------------------------------------------------------
+ 8. CLAUDE CODE EXTRAS (subagents)
+------------------------------------------------------------------------------
+
+In .claude/agents/ :
+  context-keeper   Builds/refreshes the vault memory.
+  feature-builder  Implements a feature end-to-end.
+  reviewer         Reviews changes against the project's standards.
+
+
+------------------------------------------------------------------------------
+ 9. MCP SERVERS
+------------------------------------------------------------------------------
+
+Configured for both agents (in .mcp.json and .cursor/mcp.json):
+  filesystem  -> read/write the Vault          (needs npx / Node)
+  git         -> inspect repo history          (needs uvx)
+  fetch       -> fetch web pages               (needs uvx)
+
+Optional Obsidian MCP (read/write the vault through Obsidian's Local REST API
+plugin) is described in .claude/CLAUDE.md. Add your API key locally; never
+commit it.
+
+
+------------------------------------------------------------------------------
+ 10. CONSISTENCY ACROSS PEOPLE / IDEs
+------------------------------------------------------------------------------
+
+The conventions live in ONE place:
+  - AGENTS.md
+  - Vault/Context/Conventions.md
+  - project.yml
+
+.cursor/ and .claude/ are thin pointers to those. So if two people use different
+IDEs on the same repo, they get the same conventions and behavior. To change a
+rule for everyone, edit AGENTS.md / Conventions.md (not the per-tool files).
+
+The same applies to the .docs/ prompt-plan registries (section 5): they are
+version-controlled and shared, so two people on two different IDEs still see
+the identical PENDING/DONE state and never duplicate work.
+
+
+------------------------------------------------------------------------------
+ 11. REUSING THIS TEMPLATE ON ANOTHER PROJECT
+------------------------------------------------------------------------------
+
+  1. Copy the Template folder into the new repo.
+  2. Update the vault paths in .mcp.json and .cursor/mcp.json.
+  3. Reset/adjust project.yml (or leave defaults).
+  4. Run /plan with your requirements to get a tracked build-out plan, then
+     /init (greenfield) or /context (existing code) to start working.
+
+
+------------------------------------------------------------------------------
+ 12. TROUBLESHOOTING
+------------------------------------------------------------------------------
+
+- Skills/commands don't show up:
+    Make sure you opened the Template folder itself (so .cursor/ and .claude/ are
+    at the project root). Restart the IDE if needed.
+
+- MCP server won't start:
+    "filesystem" needs Node (npx). "git"/"fetch" need uv (uvx). Install the one
+    you want, or ignore -- the rest still works.
+
+- Agent ignores my stack:
+    Fill the relevant fields in project.yml (don't leave everything "auto"), then
+    run /context again.
+
+- Vault has literal {{date}} / {{title}} text:
+    Those tokens are only auto-filled when a HUMAN inserts a template inside the
+    Obsidian app. Agents are instructed to substitute real values; if you see raw
+    tokens, ask the agent to fix the note.
+
+- Notes/context look out of date:
+    Run /sync-context (or "use the update-context skill").
+
+- Two people marked the same prompt IN PROGRESS:
+    Whoever committed the registry change second should pick the next PENDING
+    code instead. This is why registry edits should be committed immediately,
+    not batched with the rest of your work.
+
+==============================================================================
+ Questions to ask the agent if stuck:
+   "Use the load-context skill and summarize my stack."
+   "What can this template do?"
+==============================================================================

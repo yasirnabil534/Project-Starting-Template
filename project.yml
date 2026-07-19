@@ -1,0 +1,100 @@
+# =============================================================================
+# project.yml — single source of truth for this project's stack & conventions.
+#
+# Works for FRONTEND, BACKEND, or FULL-STACK projects (full-stack is the common
+# case). Tool-agnostic: Cursor, Claude Code, and anything reading AGENTS.md use
+# it, which is why multiple people on multiple IDEs get the SAME behavior.
+#
+# Everything is OPTIONAL. Leave a value empty or "auto" and the agent detects it
+# from the repo; if detection finds nothing, the `defaults:` block applies. With
+# nothing filled in, you still get a working full-stack setup.
+#
+# `type` decides which tiers matter:
+#   fullstack        -> use BOTH the `frontend:` and `backend:` blocks
+#   frontend         -> use `frontend:` only (set platform: web)
+#   mobile           -> use `frontend:` only (platform: mobile, e.g. React Native)
+#   desktop          -> use `frontend:` only (platform: desktop, e.g. Electron)
+#   backend / api    -> use `backend:` only
+#   library / cli    -> use `backend:` (treat it as "the non-UI tier")
+# A mobile/desktop app with its own server is still `fullstack` (set the
+# frontend platform + the backend block).
+# =============================================================================
+
+project:
+  name: ""                     # human name; "" = infer from folder/manifest
+  description: ""              # one line: what this app does
+  type: fullstack             # fullstack | frontend | mobile | desktop | backend | api | library | cli
+
+# ---- Frontend / client tier (web, mobile, or desktop) -----------------------
+frontend:
+  platform: auto               # auto | web | mobile | desktop
+  language: auto               # auto | typescript | javascript
+  framework: auto              # web:     react | next | vue | nuxt | svelte | sveltekit | angular | solid | astro
+                               # mobile:  react-native | expo | ionic | capacitor | flutter
+                               # desktop: electron | tauri
+  package_manager: auto        # auto | npm | pnpm | yarn | bun
+  build_tool: auto             # auto | vite | next | webpack | turbopack | esbuild | rollup | metro | expo
+  styling: auto                # auto | tailwind | nativewind | css-modules | styled-components | sass | vanilla-extract | plain-css
+  state: auto                  # auto | none | redux | zustand | jotai | pinia | vuex | signals | context
+  navigation: auto             # auto (web routers) | react-navigation | expo-router
+
+# ---- Backend tier (also used for library/cli "non-UI" projects) -------------
+backend:
+  language: auto               # auto | typescript | javascript | python | csharp | rust | go | java | ...
+  runtime: auto                # auto | node | bun | deno | dotnet | cpython | jvm | native
+  framework: auto              # auto | express | nestjs | fastify | hono | fastapi | django | aspnetcore | axum | actix | gin | spring | ...
+  package_manager: auto        # auto | npm | pnpm | yarn | bun | pip | poetry | uv | dotnet | cargo | go | maven | gradle
+  database: auto               # auto | none | postgres | mysql | sqlite | mongodb | redis | dynamodb | ...
+  orm: auto                    # auto | none | prisma | drizzle | typeorm | sqlalchemy | efcore | sqlx | diesel | gorm | ...
+
+architecture:
+  pattern: auto                # auto | layered | clean | hexagonal | mvc | modular-monolith | microservices | ddd
+  frontend_pattern: auto       # auto | feature-folders | atomic-design | mvc | container-presentational | vertical-slice
+  api_style: auto              # auto | rest | graphql | trpc | grpc
+  monorepo: auto               # auto | yes | no  (and tool: turborepo | nx | pnpm-workspaces)
+  notes: ""                    # free text; or link a vault note: "[[Architecture]]"
+
+ui:
+  # How UI is produced (only relevant when there is a frontend tier).
+  mode: agent                  # none | agent | figma
+  #   none  -> no UI (e.g. type: backend)
+  #   agent -> the agent designs and builds the UI from conventions
+  #   figma -> implement from the Figma source below
+  figma: ""                    # Figma file URL or local path (used when mode: figma)
+
+conventions:
+  test_framework: auto         # auto | vitest | jest | pytest | xunit | nunit | cargo-test | go-test | junit
+  e2e_framework: auto          # auto | playwright | cypress | none
+  ci: auto                     # auto | github-actions | gitlab-ci | azure-pipelines | none
+  commit_style: conventional   # conventional | plain
+  formatter: auto              # auto | prettier | black | ruff | dotnet-format | rustfmt | gofmt
+  linter: auto                 # auto | eslint | ruff | flake8 | clippy | golangci-lint | none
+
+context:
+  vault: Vault                  # the Obsidian vault used as project memory
+  index: Vault/Context          # agents read this BEFORE scanning the codebase
+  read_context_first: true      # token-saving protocol (see AGENTS.md)
+  update_after_changes: true    # keep Context notes in sync after meaningful edits
+
+defaults:
+  # Used when a value above is empty/auto AND detection finds nothing.
+  type: fullstack
+  frontend:
+    platform: web
+    language: typescript
+    framework: react
+    package_manager: npm
+    build_tool: vite
+    styling: tailwind
+    state: none
+  backend:
+    language: typescript
+    runtime: node
+    framework: express
+    package_manager: npm
+    database: postgres
+    orm: prisma
+  test_framework: vitest
+  e2e_framework: playwright
+  formatter: prettier
+  linter: eslint

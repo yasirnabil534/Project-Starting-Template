@@ -1,0 +1,26 @@
+# Obsidian workspace / cache (per-machine, not worth versioning)
+Vault/.obsidian/workspace.json
+Vault/.obsidian/workspace-mobile.json
+Vault/.obsidian/cache/
+Vault/.trash/
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor noise
+*.swp
+*.tmp
+*~
+
+# Secrets — never commit MCP keys/tokens
+.env
+.env.*
+*.secret
+**/secrets.json
+
+# Dependency dirs (if any tooling is added later)
+node_modules/
+.venv/
+__pycache__/

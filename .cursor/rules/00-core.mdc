@@ -1,0 +1,42 @@
+---
+description: Core protocol — read project context before code, defer to shared conventions
+alwaysApply: true
+---
+
+# Core Protocol
+
+This repo's behavior is defined in shared, tool-agnostic files. Follow them so
+output is consistent across IDEs and people.
+
+## Before working
+1. Read `project.yml` (stack, architecture, UI, conventions).
+2. Read `Vault/Context/` — especially `[[Module Map]]` to navigate instead of
+   scanning the whole repo. This saves tokens.
+3. Resolve any `auto`/empty `project.yml` field from manifests; fall back to its
+   `defaults:` block. Never block on missing config.
+
+## Given requirements for a new project/module/large feature
+- **Plan before coding**: run the `write-prompt-plan` skill first. It writes
+  phased, dependency-tracked prompt lists per tier to `.docs/` with a
+  migration-style registry so multiple people can track progress without
+  colliding. Only start implementing once asked to execute the plan.
+
+## While working
+- Follow `Vault/Context/Conventions.md` (canonical) and `AGENTS.md`.
+- Apply language idioms from the matching `lang-*` rule.
+- Keep changes small and focused.
+
+## The vault is agent-maintained
+- `Vault/` is yours to keep accurate; the user views it but does not edit it.
+- Write notes as plain markdown; the Obsidian app is not required.
+- When using a template, substitute real values for `{{title}}`/`{{date}}`/
+  `{{time}}` — never leave literal `{{...}}` tokens in a note.
+
+## After meaningful changes
+- Update the relevant `Vault/Context/` note (run the `update-context` skill):
+  new module → `Module Map`; architecture change → `Architecture`; decision →
+  an ADR in `Vault/Decisions/`; new term → `Domain Glossary`.
+
+## Never
+- Commit secrets. Overwrite a file without need. Trust code over context without
+  reconciling the two.

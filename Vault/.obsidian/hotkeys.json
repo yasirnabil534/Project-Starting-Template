@@ -1,0 +1,11 @@
+{
+  "templates:insert-template": [
+    { "modifiers": ["Mod", "Shift"], "key": "I" }
+  ],
+  "daily-notes": [
+    { "modifiers": ["Mod", "Shift"], "key": "D" }
+  ],
+  "command-palette:open": [
+    { "modifiers": ["Mod"], "key": "P" }
+  ]
+}
