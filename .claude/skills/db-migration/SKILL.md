@@ -18,8 +18,8 @@ description: Create and apply database schema migrations using the project's ORM
 4. **Review the generated SQL** for correctness and destructive operations
    (drops, type changes). Flag anything that loses data.
 5. Apply to the dev database and verify.
-6. Update `Vault/Context/API Contracts.md` / `Module Map.md` if the schema change
-   affects them.
+6. Update `Vault/Context/API Contracts.md` if the schema change affects it,
+   and run `update-context` to regenerate the graph.
 
 ## Rules
 - Never auto-apply a destructive migration without confirming with the user.

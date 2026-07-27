@@ -1,18 +1,32 @@
 # CLAUDE.md
 
 Thin shim. The shared source of truth is **`AGENTS.md`** + **`project.yml`** +
-**`Vault/Context/`**. Read those; this file only highlights the essentials.
+**`graphify-out/`** + **`Vault/Context/`**. Read those; this file only highlights
+the essentials.
 
 ## Protocol (token discipline)
 
+The context system is hybrid: **Graphify** generates code-structure context
+(architecture/module map, derived — never hand-edited); **Vault** holds
+prescriptive/human content (conventions, glossary, API contracts, ADRs —
+agent-maintained, human-optional).
+
 1. Read `project.yml` for the stack/architecture/UI/conventions.
-2. Read `Vault/Context/` before scanning code — use `[[Module Map]]` to navigate
-   instead of globbing the whole repo.
-3. Resolve `auto`/empty `project.yml` fields from manifests; fall back to its
+2. If `graphify`/`uv` are missing, run the `setup-tooling` skill first
+   (automatically, don't wait to be asked).
+3. Read `graphify-out/GRAPH_REPORT.md` and query `graphify-out/graph.json`
+   before scanning code, instead of globbing the whole repo. If it's missing
+   or stale, build/update it via `update-context`.
+4. Read `Vault/Context/` (Conventions, Domain Glossary, API Contracts, Tech
+   Stack) for the prescriptive rules.
+5. Resolve `auto`/empty `project.yml` fields from manifests; fall back to its
    `defaults:` block. Never block on missing config.
-4. Follow `Vault/Context/Conventions.md` (canonical). Match existing file style.
-5. After meaningful changes, run the `update-context` skill so the vault stays
-   accurate (Module Map, Tech Stack, Architecture, API Contracts, ADRs).
+6. Follow `Vault/Context/Conventions.md` (canonical). Match existing file style.
+7. After meaningful changes, run the `update-context` skill so both engines
+   stay accurate (regenerate the graph; update Tech Stack, API Contracts,
+   Domain Glossary, ADRs in the vault; prepend a plain-language entry to
+   `Vault/Changelog.md` if a feature/module just shipped, so a returning user
+   can catch up).
 
 **Given requirements for a new project/module/large feature, plan before
 coding**: run `write-prompt-plan` first. It writes phased, dependency-tracked
@@ -32,10 +46,10 @@ Honor `ui.mode` in `project.yml`: `none` (skip), `agent` (design it yourself),
 
 ## Tools
 
-- **Skills** (`.claude/skills/`): `write-prompt-plan`, `load-context`,
-  `update-context`, `bootstrap-project`, `scaffold-feature`, `run-tests`,
-  `debug-issue`, `review-changes`, `refactor`, `add-dependency`, `db-migration`,
-  `write-commit`, `generate-docs`, `record-decision`, `build-ui`.
+- **Skills** (`.claude/skills/`): `setup-tooling`, `write-prompt-plan`,
+  `load-context`, `update-context`, `bootstrap-project`, `scaffold-feature`,
+  `run-tests`, `debug-issue`, `review-changes`, `refactor`, `add-dependency`,
+  `db-migration`, `write-commit`, `generate-docs`, `record-decision`, `build-ui`.
 - **Subagents** (`.claude/agents/`): `context-keeper`, `feature-builder`, `reviewer`.
 - **Commands** (`.claude/commands/`): `/plan`, `/context`, `/sync-context`,
   `/init`, `/scaffold`, `/test`, `/debug`, `/review`, `/commit`, `/adr`.

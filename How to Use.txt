@@ -5,20 +5,28 @@
 A reusable project template that makes AI coding agents (Cursor + Claude Code)
 behave CONSISTENTLY across IDEs and people, work with ANY stack (web / mobile /
 desktop / backend / full-stack), and use FEWER TOKENS by keeping the project's
-memory in an Obsidian vault instead of re-reading the whole codebase each time.
+memory in a HYBRID context system -- a generated code graph (Graphify) plus a
+small curated vault (Obsidian) -- instead of re-reading the whole codebase.
 
-You do NOT need to learn Obsidian or edit the vault by hand. The agents maintain
-it. You can open it to look, but you never have to.
+You do NOT need to install Graphify/Obsidian yourself or edit the vault by
+hand. The agents bootstrap the tooling and maintain the memory. You can open
+either to look, but you never have to.
 
 
 ------------------------------------------------------------------------------
- 1. THE BIG PICTURE (3 pieces)
+ 1. THE BIG PICTURE (4 pieces)
 ------------------------------------------------------------------------------
 
 1) project.yml         -> You declare your stack here (or leave it; defaults work).
-2) Vault/ (Obsidian)   -> The project's "memory". Agents read it first, maintain
-                          it themselves. Human-optional.
-3) AGENTS.md           -> The shared rulebook every agent follows. .cursor/ and
+2) graphify-out/       -> GENERATED code-structure memory (architecture, module
+                          map). Not authored -- regenerated from the actual code.
+                          Gitignored; every machine builds its own copy.
+3) Vault/ (Obsidian)   -> The project's PRESCRIPTIVE memory (conventions,
+                          glossary, API contracts, decisions) PLUS
+                          Changelog.md -- what shipped, for you. Agents
+                          maintain it themselves. Human-optional to edit,
+                          but Changelog.md is worth reading when you return.
+4) AGENTS.md           -> The shared rulebook every agent follows. .cursor/ and
                           .claude/ just point to it, so every IDE/teammate behaves
                           the same.
 
@@ -36,15 +44,20 @@ b) Fix the two hard-coded vault paths so MCP can find the vault:
    Change the path "D:\\Learnings\\Template\\Vault" to wherever your Vault folder
    actually lives.
 
-c) (Optional) Tools that power the extras:
-     - Node.js (for "npx" MCP servers and the markdown hook)   -> already needed
-     - uv / uvx (for the "git" and "fetch" MCP servers)        -> optional
-   Nothing breaks if these are missing; those features just stay off.
+c) Bootstrap the tooling -- agents do this AUTOMATICALLY the first time you use
+   the template on a machine (say "set up tooling" if you want to trigger it
+   yourself): it checks Python, installs "uv" if missing, then installs
+   Graphify via "uv tool install graphifyy", installs Graphify's own agent
+   skill into .cursor/skills/ and .claude/skills/, and best-effort installs
+   Obsidian. Safe to re-run. Scripts live in tools/setup-tooling.ps1 (Windows)
+   and tools/setup-tooling.sh (macOS/Linux).
 
 d) Open the project:
      - Cursor:        File > Open Folder > the Template folder.
      - Claude Code:   run "claude" from inside the Template folder.
      - Obsidian:      (optional) Open folder as vault > pick the "Vault" folder.
+     - Graph:         (optional) open graphify-out/graph.html in a browser once
+                       it's been built.
 
 
 ------------------------------------------------------------------------------
@@ -77,22 +90,44 @@ Examples:
 
 
 ------------------------------------------------------------------------------
- 4. THE VAULT (the token saver) -- you don't edit this
+ 4. THE CONTEXT SYSTEM (Graphify + Vault) -- you don't edit this
 ------------------------------------------------------------------------------
 
-Folder: Vault/
-The agents read Vault/Context/ BEFORE scanning your code, and keep it updated.
+Two engines, split by what kind of memory they hold:
 
+GRAPHIFY (code-structure, DERIVED -- never hand-edited)
+  graphify-out/graph.html        -> interactive graph, open in a browser
+  graphify-out/GRAPH_REPORT.md   -> architecture overview, communities (read
+                                     this first for "how is this shaped")
+  graphify-out/graph.json        -> queryable graph data (agents query it via
+                                     Graphify's own installed skill)
+  Build/refresh: "graphify ." (first time) or "graphify . --update"
+  (incremental, no LLM/API key needed). Do this via the update-context skill
+  or /sync-context -- don't run it by hand unless you want to.
+
+VAULT (prescriptive/human, AUTHORED -- agents write it, you can read it)
+  Vault/Changelog.md               -> READ THIS FIRST if you're catching up.
+                                       Plain-language, newest-first log of
+                                       what shipped last time. Not for agents
+                                       doing a task -- for YOU.
   Vault/Context/Tech Stack.md      -> resolved stack (front + back tiers)
-  Vault/Context/Architecture.md    -> how the system is shaped
-  Vault/Context/Module Map.md      -> where everything lives (the navigation map)
+  Vault/Context/Architecture.md    -> architecture PATTERN + rationale only
+                                       (structure itself lives in Graphify now)
+  Vault/Context/Module Map.md      -> retired; redirects you to GRAPH_REPORT.md
   Vault/Context/Conventions.md     -> the canonical coding conventions
   Vault/Context/API Contracts.md   -> endpoints / interfaces
   Vault/Context/Domain Glossary.md -> shared vocabulary
-  Vault/Decisions/                 -> ADRs (records of important choices)
+  Vault/Decisions/                 -> ADRs, i.e. WHY a choice was made
+                                       (0001 + 0002 explain this split)
 
-You can open the Vault in Obsidian to browse the graph/notes, but it's only a
-viewer. The agents work with the underlying markdown directly.
+Changelog vs Decisions vs Daily -- don't conflate them:
+  - Changelog.md  = WHAT shipped, for the user, plain language, always updated.
+  - Decisions/     = WHY a choice was made, one ADR per significant decision.
+  - Daily/         = raw in-progress working notes, optional, process-level.
+
+You can open the Vault in Obsidian, or graphify-out/graph.html in a browser,
+to look around -- both are just viewers. The agents work with the underlying
+files directly either way.
 
 
 ------------------------------------------------------------------------------
@@ -160,15 +195,18 @@ Typical flow (small task on existing code):
 
 
 ------------------------------------------------------------------------------
- 7. DAY-TO-DAY: SKILLS (15)
+ 7. DAY-TO-DAY: SKILLS (16, plus Graphify's own bundled skill)
 ------------------------------------------------------------------------------
 
 Skills are deeper playbooks the agent follows. Invoke by name, e.g.:
   "Use the scaffold-feature skill to add a checkout page."
 
+  setup-tooling       Bootstrap python -> uv -> graphify (+Obsidian). Runs
+                       automatically the first time; safe to re-run.
   write-prompt-plan   Turn requirements into a trackable .docs/ prompt plan.
-  load-context        Read project.yml + vault before working.
-  update-context      Refresh the vault memory after changes.
+  load-context        Read project.yml + the graph + vault before working.
+  update-context      Regenerate the graph and refresh the vault's
+                       prescriptive notes after changes.
   bootstrap-project   Greenfield init for the declared tiers/platform.
   scaffold-feature    Add a feature across the relevant tiers.
   run-tests           Stack-aware unit/component/e2e testing.
@@ -258,7 +296,14 @@ the identical PENDING/DONE state and never duplicate work.
     tokens, ask the agent to fix the note.
 
 - Notes/context look out of date:
-    Run /sync-context (or "use the update-context skill").
+    Run /sync-context (or "use the update-context skill") -- this regenerates
+    the graph AND refreshes the vault's prescriptive notes.
+
+- "graphify: command not found" / graph missing:
+    Ask the agent to "set up tooling" (runs tools/setup-tooling.ps1 or .sh),
+    then /context again to build the initial graph. No API key is needed for
+    code -- only optional for the semantic doc-extraction pass, which agents
+    do themselves when running as a skill inside Cursor/Claude Code.
 
 - Two people marked the same prompt IN PROGRESS:
     Whoever committed the registry change second should pick the next PENDING

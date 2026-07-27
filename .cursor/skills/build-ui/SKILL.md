@@ -33,5 +33,4 @@ Do not build UI. If the user asks for UI anyway, confirm they want to change
 4. Match the design's tokens rather than hardcoding values.
 
 ## After
-Update `Vault/Context/Module Map.md` with the new UI modules and run
-`update-context`.
+Run `update-context` to regenerate the graph with the new UI modules.

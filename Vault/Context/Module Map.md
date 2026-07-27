@@ -1,22 +1,28 @@
 ---
 created: 2026-06-17
+updated: 2026-07-27
 type: context
 tags:
   - context
   - navigation
+  - superseded
 ---
 
-# Module Map
+# Module Map (superseded by Graphify)
 
-> The agent's navigation index. Instead of scanning the whole repo, read this to
-> find where things live. Keep one row per significant directory/module.
+> **This note is no longer the navigation index.** Module/directory structure
+> is now derived from the actual code by **Graphify**, not hand-maintained
+> here — a generated graph can't drift stale the way this table used to.
+> Kept only so old `[[Module Map]]` links resolve to an explanation instead
+> of a 404.
 
-| Path | Responsibility | Key entry points | Notes |
-|------|----------------|------------------|-------|
-| `src/` | application code | | |
-| `tests/` | automated tests | | |
+## Where to look instead
+- `graphify-out/GRAPH_REPORT.md` — architecture overview, communities, god
+  nodes. This is the equivalent of what used to live in this table.
+- `graphify-out/graph.json` — query it (via the Graphify agent skill's
+  query/`explain`/`path` commands) for precise lookups.
+- If `graphify-out/` doesn't exist yet, run the `load-context` or
+  `update-context` skill to build it (`graphify .`).
 
-## Conventions for this map
-- Add a row when you create a new module; remove rows for deleted ones.
-- "Key entry points" = the 1-3 files a newcomer should open first.
-- Link to deeper notes with `[[wiki-links]]` when a module needs explanation.
+Architecture *pattern and rationale* (the "why", not the "where") still lives
+in `[[Architecture]]`.

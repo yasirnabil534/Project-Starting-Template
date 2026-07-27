@@ -29,7 +29,8 @@ Turn `project.yml` (plus defaults) into a working skeleton for the declared tier
    framework, and a CI file if `conventions.ci` is set.
 6. Install dependencies for each tier.
 7. Seed the context store: fill `Vault/Context/Tech Stack.md`, sketch
-   `Architecture.md`, and add the first `Module Map.md` rows for each tier.
+   `Architecture.md` (pattern/rationale only), and build the initial graph
+   (`graphify .`) so structure is queryable from the start.
 8. Verify each tier builds and its test command runs (even one stub test).
 
 ## Rules

@@ -13,7 +13,8 @@ Change structure, not behavior.
 2. Make small, behavior-preserving steps (rename, extract, inline, move).
 3. Re-run tests (`run-tests`) after each meaningful step; keep them green.
 4. Follow `Vault/Context/Conventions.md` and the matching `lang-*` idioms.
-5. Update `Module Map.md` / imports if files or modules moved.
+5. Regenerate the graph (`graphify . --update`) and fix imports if files or
+   modules moved.
 
 ## Rules
 - **Never** mix a refactor with a behavior change in the same commit.

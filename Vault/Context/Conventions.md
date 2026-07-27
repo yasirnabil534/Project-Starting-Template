@@ -20,9 +20,11 @@ tags:
 - No secrets in code or config; use environment variables.
 
 ## Project layout
-- Follow the structure recorded in `[[Module Map]]`.
+- Follow the structure surfaced by `graphify-out/GRAPH_REPORT.md` (regenerate
+  via `update-context` if it's missing or stale — see `[[Module Map]]` for why
+  this isn't hand-maintained anymore).
 - New code goes in the module that owns its responsibility; create a new module
-  only when none fits (and add it to the Module Map).
+  only when none fits.
 
 ## Naming
 - Files/dirs: follow the language's idiomatic case (see `lang-*` rules).

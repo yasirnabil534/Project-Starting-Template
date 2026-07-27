@@ -14,7 +14,9 @@ disable-model-invocation: true
    - Public functions/modules → code-level docs (JSDoc, docstrings, XML docs,
      rustdoc) per the language's convention.
    - Setup/run steps changed → project `README.md`.
-   - New module → a `Vault/Templates/Module Note.md` note + Module Map row.
+   - New module needing prose explanation beyond the graph → a
+     `Vault/Templates/Module Note.md` note; then run `update-context` to
+     regenerate the graph.
 3. Keep docs DRY: describe and link, don't duplicate code into prose.
 
 ## Rules

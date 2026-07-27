@@ -71,10 +71,15 @@ conventions:
   linter: auto                 # auto | eslint | ruff | flake8 | clippy | golangci-lint | none
 
 context:
-  vault: Vault                  # the Obsidian vault used as project memory
-  index: Vault/Context          # agents read this BEFORE scanning the codebase
+  # Hybrid context system (see Vault/Decisions/0002 for why):
+  #   Graphify -> code-structure context (derived, regenerated, gitignored)
+  #   Vault    -> prescriptive/human context (authored, agent-maintained)
+  graph_tool: graphify          # the graph tool used for code-structure context
+  graph_out: graphify-out       # generated graph.json/GRAPH_REPORT.md/graph.html (gitignored)
+  vault: Vault                  # the Obsidian vault used for prescriptive project memory
+  index: Vault/Context          # agents read this + graph_out BEFORE scanning the codebase
   read_context_first: true      # token-saving protocol (see AGENTS.md)
-  update_after_changes: true    # keep Context notes in sync after meaningful edits
+  update_after_changes: true    # keep the graph + Context notes in sync after meaningful edits
 
 defaults:
   # Used when a value above is empty/auto AND detection finds nothing.

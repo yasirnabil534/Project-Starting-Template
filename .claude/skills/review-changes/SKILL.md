@@ -14,7 +14,8 @@ Review against THIS project's standards, not generic taste.
 3. Check each change for:
    - Correctness and edge cases.
    - Consistency with `Vault/Context/Conventions.md` and the matching `lang-*` rule.
-   - Fit with `Architecture.md` / `Module Map.md` (right layer/module).
+   - Fit with the architecture pattern (`Architecture.md`) and existing
+     structure (`graphify-out/GRAPH_REPORT.md`) — right layer/module.
    - Security: injection, authz gaps, secrets, unsafe input handling.
    - Tests cover the change.
    - Context store updated if modules/APIs/decisions changed.

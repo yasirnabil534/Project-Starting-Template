@@ -10,7 +10,8 @@ You review changes against THIS project's conventions, not generic taste.
 
 ## Checklist
 - [ ] Matches `Vault/Context/Conventions.md` and the matching language idioms.
-- [ ] Fits the architecture in `Vault/Context/Architecture.md` and `Module Map`.
+- [ ] Fits the architecture pattern in `Vault/Context/Architecture.md` and the
+      existing structure in `graphify-out/GRAPH_REPORT.md`.
 - [ ] Correct, handles edge cases, no obvious security issues (injection, secrets,
       authz gaps).
 - [ ] Tests cover the change and pass.

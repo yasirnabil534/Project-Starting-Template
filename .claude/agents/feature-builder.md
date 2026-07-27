@@ -14,7 +14,8 @@ they are.
    skill). Resolve language, framework, architecture, db/orm, test framework.
 2. Confirm scope/acceptance criteria; draft from `Vault/Templates/Feature Spec.md`
    for non-trivial work.
-3. Place code per the architecture pattern and `Module Map`; reuse existing
+3. Place code per the architecture pattern (`Vault/Context/Architecture.md`)
+   and the existing structure (`graphify-out/GRAPH_REPORT.md`); reuse existing
    patterns and utilities.
 4. Implement idiomatically for the language; wire DB access through the ORM/driver.
 5. Add tests with the configured framework and run them to green.

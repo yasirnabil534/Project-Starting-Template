@@ -1,5 +1,6 @@
 ---
 created: 2026-06-17
+updated: 2026-07-27
 type: context
 tags:
   - context
@@ -8,30 +9,23 @@ tags:
 
 # Architecture
 
-> High-level shape of the system. Keep this short — it's read every session.
-> Update it whenever the architecture changes; record big choices as ADRs in
-> `[[0001-context-as-source-of-truth|Decisions]]`.
+> This note holds the **prescriptive** shape of the system — the pattern
+> chosen and why, and external dependencies. It does **not** duplicate the
+> current component/module structure: that's derived and always-fresh in
+> `graphify-out/GRAPH_REPORT.md` (regenerate via the `update-context` skill).
+> Update this note only when the pattern or rationale itself changes; record
+> the "why" as an ADR in `[[0001-context-as-source-of-truth|Decisions]]`.
 
 ## Overview
 <!-- 3-5 sentences: what the system does and its major pieces. -->
 
 ## Pattern
-<!-- e.g. clean / hexagonal / layered / modular-monolith / microservices -->
-
-## Components
-<!-- bullet each major component and its responsibility -->
-- 
-
-## Data flow
-<!-- request → ... → response; or event flow -->
+<!-- e.g. clean / hexagonal / layered / modular-monolith / microservices, and why -->
 
 ## External dependencies
 <!-- databases, queues, third-party APIs -->
 - 
 
-## Diagram
-```mermaid
-flowchart LR
-  client --> api
-  api --> db[(database)]
-```
+## Current structure
+See `graphify-out/GRAPH_REPORT.md` (components, data flow, communities,
+diagram) — generated from the code, not written here.

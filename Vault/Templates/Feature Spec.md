@@ -15,8 +15,9 @@ status: draft
 - [ ] 
 
 ## Affected modules
-<!-- link to Module Map rows / notes -->
-- [[Module Map]]
+<!-- name the modules from graphify-out/GRAPH_REPORT.md; link a Module Note if
+     one exists for deeper prose explanation -->
+- 
 
 ## API / contract changes
 - 

@@ -4,6 +4,10 @@ Vault/.obsidian/workspace-mobile.json
 Vault/.obsidian/cache/
 Vault/.trash/
 
+# Graphify's generated code-structure graph — derived from code, regenerate
+# locally per machine (graphify . / graphify . --update). Not source of truth.
+graphify-out/
+
 # OS noise
 .DS_Store
 Thumbs.db

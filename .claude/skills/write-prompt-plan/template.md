@@ -98,8 +98,9 @@ create `{TARGET_PATH}`." If greenfield: describe the requirement directly.}
 {Precise, unambiguous instructions for exactly what to build in this ONE file
 or tight cluster of files — fields, function signatures, endpoints, whatever
 is concrete enough that two different developers would produce equivalent
-output. Reference `Vault/Context/Architecture.md` / `Module Map.md` for where
-this fits and what it must be consistent with.}
+output. Reference `Vault/Context/Architecture.md` (pattern) and
+`graphify-out/GRAPH_REPORT.md` (current structure) for where this fits and
+what it must be consistent with.}
 
 [VERIFY] {command or manual check}
 

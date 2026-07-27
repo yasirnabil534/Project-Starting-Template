@@ -5,37 +5,54 @@ anything else that reads `AGENTS.md`. Tool-specific files (`.cursor/rules/`,
 `.claude/CLAUDE.md`) are thin shims that defer to this file. Everyone on the team
 gets the same behavior because the rules live here, once.
 
-## 0. The vault is yours to maintain
+## 0. The context system is hybrid: Graphify + Vault
 
-`Vault/` is **agent-maintained, human-optional**. The user does not edit it — you
-do. They may open it in Obsidian to view the context, but never assume they will.
-You read and write the notes as plain markdown files directly; the Obsidian app is
-not required. Two consequences:
+This repo's long-term memory has two engines with different jobs — don't blur
+them:
 
-- **You** are responsible for keeping the context accurate (see §4). Don't wait to
-  be asked — refresh it as part of finishing work.
-- When you create a note from a template in `Vault/Templates/`, **substitute real
-  values** for tokens like `{{title}}`, `{{date}}`, `{{time}}`. Those tokens are
-  only auto-filled when a human inserts a template inside Obsidian; written by you,
-  they would be left as literal text. Never leave `{{...}}` placeholders in a note.
+- **Graphify** (`graphify-out/`) owns everything **derived from the actual
+  code**: architecture, module map, call graphs, communities. It is generated
+  by the `graphify` CLI, not hand-written, so it can't drift stale the way
+  prose can — you regenerate it instead of editing it. It is a local, disposable
+  cache (gitignored): every machine rebuilds its own copy.
+- **`Vault/`** (Obsidian) owns everything **prescriptive/human**: coding
+  conventions, the domain glossary, API contracts, and the decision log
+  (ADRs). This is agent-maintained, human-optional — the user does not edit
+  it, you do. They may open it in Obsidian to view it, but never assume they
+  will; you read and write the notes as plain markdown directly, and the
+  Obsidian app is not required. When you create a note from a template in
+  `Vault/Templates/`, **substitute real values** for tokens like `{{title}}`,
+  `{{date}}`, `{{time}}` — those are only auto-filled by the Obsidian app, so
+  written by you they must not be left as literal `{{...}}` text.
+
+**Tooling bootstrap:** if the `graphify` or `uv` command is missing, run the
+`setup-tooling` skill automatically (don't wait to be asked) before relying on
+the graph — it installs Python → uv → Graphify, and best-effort installs
+Obsidian, idempotently.
+
+You are responsible for keeping both engines accurate (see §5). Don't wait to
+be asked — regenerate the graph and refresh the vault notes as part of
+finishing work.
 
 ## 1. Read context before code (token discipline)
 
-This repo keeps its long-term memory in an Obsidian vault so you don't have to
-re-scan the whole codebase every session. **Before exploring source files:**
+**Before exploring source files:**
 
 1. Read `project.yml` — the stack/architecture/UI declaration.
-2. Read the notes in `Vault/Context/`:
-   - `Tech Stack.md` — resolved stack
-   - `Architecture.md` — how the system is shaped
-   - `Module Map.md` — what each directory/module does (use this to navigate
-     instead of globbing the entire tree)
-   - `Conventions.md` — the canonical coding conventions (all languages)
-   - `Domain Glossary.md`, `API Contracts.md`
-3. Only open source files you actually need for the task. Prefer the Module Map
-   over broad searches.
-
-If `Vault/Context/` is missing or stale, build/refresh it first (see §5).
+2. If `graphify-out/` doesn't exist yet (or looks stale for the change you're
+   about to make), build/update it first — see the `update-context` skill.
+3. Read the **code-structure context from Graphify**:
+   - `graphify-out/GRAPH_REPORT.md` — architecture overview, communities, god
+     nodes; use this to navigate instead of globbing the entire tree.
+   - `graphify-out/graph.json` — query it for precise lookups (a specific
+     node's connections, a community's members) instead of opening files
+     speculatively.
+4. Read the **prescriptive context from the Vault**:
+   - `Vault/Context/Tech Stack.md` — resolved stack
+   - `Vault/Context/Conventions.md` — the canonical coding conventions (all languages)
+   - `Vault/Context/Domain Glossary.md`, `API Contracts.md`
+5. Only open source files you actually need for the task, guided by what the
+   graph told you.
 
 ## 2. Plan before building: prompt lists
 
@@ -98,13 +115,21 @@ an API, update both the server and its callers, and reflect it in
 ## 5. Keep context in sync
 
 After a meaningful change (new module, changed architecture, new API, key
-decision), update the vault so the memory stays accurate:
+decision), refresh **both** engines so the memory stays accurate:
 
-- New/changed module → update `Vault/Context/Module Map.md`.
-- Architectural change → update `Vault/Context/Architecture.md`.
+- New/changed module or architecture change → **regenerate the graph**
+  (`graphify . --update`, or a full rebuild if it's the first run) rather than
+  hand-editing anything — the graph is derived, not authored.
+- New/changed API → update `Vault/Context/API Contracts.md`.
 - Significant decision → add an ADR in `Vault/Decisions/` (template in
   `Vault/Templates/ADR.md`).
 - New domain term → add to `Vault/Context/Domain Glossary.md`.
+- Stack change → update `Vault/Context/Tech Stack.md` and `project.yml`.
+- **Finished a feature/module/meaningful chunk of work** → prepend a short,
+  plain-language entry to `Vault/Changelog.md` (newest first) so a user
+  returning to the project can see what shipped without reading code or
+  ADRs. This is for the human, not for agent-to-agent handoff — keep it to
+  1-3 sentences, no file lists or diffs.
 
 Use the `update-context` skill to do this consistently.
 

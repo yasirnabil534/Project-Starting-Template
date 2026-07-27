@@ -2,28 +2,36 @@
 
 A reusable project template that makes AI coding agents **consistent across IDEs
 and people**, **stack-agnostic**, and **token-efficient** by keeping the project's
-long-term memory in an Obsidian vault instead of re-scanning the codebase every
-session.
+long-term memory in a hybrid context system — a generated code graph plus a small
+curated vault — instead of re-scanning the codebase every session.
 
 Works for **frontend, backend, or full-stack** projects (full-stack is the common
 case) — any language and framework. The frontend tier targets **web**
 (React/Next/Vue/Svelte/Angular), **mobile** (React Native/Expo), or **desktop**
 (Electron/Tauri); the backend tier runs Node/Python/.NET/Rust/Go/…
 
-## The three pillars
+## The four pillars
 
 1. **`project.yml`** — a single, machine-readable declaration of your stack, with
    separate **`frontend:`** and **`backend:`** tiers (`project.type` picks which
    apply), plus architecture and UI mode. Everything is optional: leave a field as
    `auto`/empty and agents detect it; the `defaults:` block means the template
    works as a full-stack setup even with nothing filled in.
-2. **`Vault/` (Obsidian)** — the project's memory, **agent-maintained and
-   human-optional**. Agents read `Vault/Context/` **before** opening source files,
-   navigating via the `Module Map` instead of globbing the whole tree, and keep it
-   updated themselves. You don't have to touch it — but you *can* open it in
-   Obsidian to browse the context. The Obsidian app is only a viewer; agents work
-   with the underlying markdown directly. This is the token saver.
-3. **`AGENTS.md`** — the shared, tool-agnostic source of truth for the protocol
+2. **Graphify (`graphify-out/`, gitignored)** — code-structure context, *derived
+   from the actual code*, not authored. `setup-tooling` bootstraps it (Python →
+   `uv` → `graphify`) automatically the first time the template is used; agents
+   then read `graphify-out/GRAPH_REPORT.md` and query `graphify-out/graph.json`
+   instead of globbing the whole tree. Regenerated on demand (`update-context`),
+   never hand-edited — see [[0002-graphify-for-code-structure-context]] (or
+   `Vault/Decisions/0002-…`) for why.
+3. **`Vault/` (Obsidian)** — the project's *prescriptive* memory (conventions,
+   domain glossary, API contracts, decision log) **plus `Changelog.md`**, a
+   plain-language, newest-first log of what shipped — so a returning user can
+   catch up without reading code or ADRs. **Agent-maintained and
+   human-optional**: you don't have to touch it, but you *can* open it in
+   Obsidian to browse it. The Obsidian app is only a viewer; agents work with the
+   underlying markdown directly.
+4. **`AGENTS.md`** — the shared, tool-agnostic source of truth for the protocol
    and conventions. `.cursor/` and `.claude/` are thin shims that defer to it, so
    every IDE and teammate behaves the same way.
 
@@ -34,15 +42,20 @@ Template/
 ├── project.yml          # ← declare your stack here (or leave defaults)
 ├── AGENTS.md            # ← shared protocol + conventions (read by all agents)
 ├── README.md
-├── .gitignore
+├── .gitignore           # ignores graphify-out/ (regenerate locally, not source of truth)
 ├── .mcp.json            # MCP servers for Claude Code
+├── tools/
+│   ├── setup-tooling.ps1    # Windows: bootstrap python -> uv -> graphify (+Obsidian)
+│   └── setup-tooling.sh     # macOS/Linux: same, POSIX
+├── graphify-out/        # ← GENERATED, gitignored: graph.html, GRAPH_REPORT.md, graph.json
 ├── .cursor/
 │   ├── rules/           # 00-core + per-language idioms (lang-*.mdc) + md style
-│   ├── skills/          # 15 skills: write-prompt-plan, load-context,
+│   ├── skills/          # 16 skills: setup-tooling, write-prompt-plan, load-context,
 │   │                    #   update-context, bootstrap-project, scaffold-feature,
 │   │                    #   run-tests, debug-issue, review-changes, refactor,
 │   │                    #   add-dependency, db-migration, write-commit,
 │   │                    #   generate-docs, record-decision, build-ui
+│   │                    #   (+ graphify's own bundled skill, installed by setup-tooling)
 │   ├── commands/        # /plan /context /sync-context /init /scaffold /test
 │   │                    #   /debug /review /commit /adr
 │   ├── hooks.json       # tidy markdown after edits
@@ -50,20 +63,21 @@ Template/
 │   └── mcp.json         # MCP servers for Cursor
 ├── .claude/
 │   ├── CLAUDE.md        # thin shim → AGENTS.md + project.yml
-│   ├── skills/          # same 15 skills
+│   ├── skills/          # same 16 skills (+ graphify's bundled skill)
 │   ├── agents/          # context-keeper, feature-builder, reviewer
 │   ├── commands/        # same commands
 │   └── settings.json    # permissions + post-edit hook
-├── Vault/               # open THIS folder in Obsidian
+├── Vault/               # open THIS folder in Obsidian — PRESCRIPTIVE half only
 │   ├── Home.md
-│   ├── Context/         # ← read-first memory
+│   ├── Changelog.md     # ← human-facing: what shipped, newest first
+│   ├── Context/         # ← read-first memory (the human/authored half)
 │   │   ├── Tech Stack.md
-│   │   ├── Architecture.md
-│   │   ├── Module Map.md
+│   │   ├── Architecture.md     # pattern + rationale only (structure → graphify-out/)
+│   │   ├── Module Map.md       # retired: pointer stub → graphify-out/GRAPH_REPORT.md
 │   │   ├── Conventions.md      # canonical conventions (all languages)
 │   │   ├── Domain Glossary.md
 │   │   └── API Contracts.md
-│   ├── Decisions/       # ADRs (0001 explains the system)
+│   ├── Decisions/       # ADRs (0001 + 0002 explain the hybrid system)
 │   ├── Knowledge/       # reusable, non-project-specific lessons
 │   ├── Daily/           # optional dev log
 │   ├── Inbox/           # scratch
@@ -76,16 +90,21 @@ Template/
 
 ## Quick start
 
-1. **Declare your stack** (optional): edit `project.yml`. Or leave it — agents
+1. **First time on a machine**: agents run `setup-tooling` automatically (don't
+   wait to be asked) — it bootstraps Python → `uv` → `graphify`, installs
+   Graphify's own agent skill into `.cursor/skills/` and `.claude/skills/`, and
+   best-effort installs Obsidian. Safe to re-run; idempotent.
+2. **Declare your stack** (optional): edit `project.yml`. Or leave it — agents
    detect from manifests, and `defaults:` fills the rest.
-2. **Open `Vault/` in Obsidian** to view/edit the context as a graph.
-3. **Cursor**: open `Template/`. It loads rules, skills, commands, hooks, MCP.
-4. **Claude Code**: run `claude` in `Template/`. It reads `CLAUDE.md`, `AGENTS.md`,
+3. **Open `Vault/` in Obsidian** to browse the prescriptive context; open
+   `graphify-out/graph.html` in a browser to browse the code graph.
+4. **Cursor**: open `Template/`. It loads rules, skills, commands, hooks, MCP.
+5. **Claude Code**: run `claude` in `Template/`. It reads `CLAUDE.md`, `AGENTS.md`,
    skills, agents, commands, and `.mcp.json`.
-5. Given requirements for a new project or a large feature, start with `/plan`
+6. Given requirements for a new project or a large feature, start with `/plan`
    to get a trackable prompt list before any code is written (see below).
-6. Start a coding task with `/context` (or "use the load-context skill"); finish
-   with `/sync-context` to keep the memory accurate.
+7. Start a coding task with `/context` (or "use the load-context skill"); finish
+   with `/sync-context` to regenerate the graph and keep the vault accurate.
 
 ## Planning before building (`/plan`)
 
@@ -111,9 +130,26 @@ until you ask the agent to execute a specific prompt or the whole plan.
 ## How the token saving works
 
 Without this, an agent re-derives the architecture by reading many files every
-session. Here, it reads a handful of short `Vault/Context/` notes and uses the
-`Module Map` to open only the files it needs. The `update-context` skill keeps
-those notes truthful after each change, so the savings compound.
+session. Here, it reads `graphify-out/GRAPH_REPORT.md` (a few KB, generated
+straight from the code — architecture overview, communities, god nodes) plus a
+handful of short `Vault/Context/` notes, then opens only the files the graph
+pointed at. The `update-context` skill regenerates the graph and keeps the
+vault notes truthful after each change, so the savings compound — and because
+the graph is generated rather than hand-written, it can't silently go stale the
+way prose notes could.
+
+## Graphify: how the code-structure half works
+
+- **First read on a fresh clone**: `graphify .` does a full build (tree-sitter
+  AST — no LLM/API key needed for code) and writes `graphify-out/{graph.html,
+  GRAPH_REPORT.md, graph.json}`.
+- **After that**: `graphify . --update` re-extracts only new/changed files —
+  fast, incremental, still no key required.
+- **Querying**: don't grep the graph by hand — Graphify installs its own agent
+  skill (`graphify install --platform cursor|claude`, done by `setup-tooling`)
+  with a real `query`/`explain`/`path` workflow against `graphify-out/graph.json`.
+- **Not committed**: `graphify-out/` is gitignored, like a build artifact —
+  it's fully derived from the code, so every contributor regenerates their own.
 
 ## UI workflows
 

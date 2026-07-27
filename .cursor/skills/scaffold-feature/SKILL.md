@@ -16,7 +16,9 @@ Generate new code that matches THIS project, for whichever tiers apply.
    - Architecture pattern(s) and test frameworks.
 3. For non-trivial work, draft a short spec from `Vault/Templates/Feature Spec.md`
    and confirm scope/acceptance criteria.
-4. Implement per tier, placing files by the architecture pattern and `Module Map`:
+4. Implement per tier, placing files by the architecture pattern
+   (`Vault/Context/Architecture.md`) and the existing structure
+   (`graphify-out/GRAPH_REPORT.md`):
    - **Backend**: layered → controller/service/repository; clean/hexagonal →
      domain core + ports/adapters; mvc → models/views/controllers. Add the
      endpoint/handler, validation, and data access via the ORM/driver.
