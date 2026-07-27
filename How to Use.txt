@@ -2,8 +2,8 @@
  HOW TO USE THIS TEMPLATE
 ==============================================================================
 
-A reusable project template that makes AI coding agents (Cursor + Claude Code)
-behave CONSISTENTLY across IDEs and people, work with ANY stack (web / mobile /
+A reusable project template that makes AI coding agents (Cursor + Claude Code +
+Continue) behave CONSISTENTLY across IDEs and people, work with ANY stack (web / mobile /
 desktop / backend / full-stack), and use FEWER TOKENS by keeping the project's
 memory in a HYBRID context system -- a generated code graph (Graphify) plus a
 small curated vault (Obsidian) -- instead of re-reading the whole codebase.
@@ -26,9 +26,9 @@ either to look, but you never have to.
                           Changelog.md -- what shipped, for you. Agents
                           maintain it themselves. Human-optional to edit,
                           but Changelog.md is worth reading when you return.
-4) AGENTS.md           -> The shared rulebook every agent follows. .cursor/ and
-                          .claude/ just point to it, so every IDE/teammate behaves
-                          the same.
+4) AGENTS.md           -> The shared rulebook every agent follows. .cursor/,
+                          .claude/, and .continue/ just point to it, so every
+                          IDE/teammate behaves the same.
 
 
 ------------------------------------------------------------------------------
@@ -38,11 +38,12 @@ either to look, but you never have to.
 a) Copy this whole "Template" folder into your new (or existing) project, OR work
    directly inside it.
 
-b) Fix the two hard-coded vault paths so MCP can find the vault:
-     - .mcp.json           (used by Claude Code)
-     - .cursor/mcp.json    (used by Cursor)
+b) Fix the three hard-coded vault paths so MCP can find the vault:
+     - .mcp.json                      (used by Claude Code)
+     - .cursor/mcp.json               (used by Cursor)
+     - .continue/mcpServers/mcp.json  (used by Continue)
    Change the path "D:\\Learnings\\Template\\Vault" to wherever your Vault folder
-   actually lives.
+   actually lives, in all three files.
 
 c) Bootstrap the tooling -- agents do this AUTOMATICALLY the first time you use
    the template on a machine (say "set up tooling" if you want to trigger it
@@ -55,6 +56,10 @@ c) Bootstrap the tooling -- agents do this AUTOMATICALLY the first time you use
 d) Open the project:
      - Cursor:        File > Open Folder > the Template folder.
      - Claude Code:   run "claude" from inside the Template folder.
+     - Continue:      open the Template folder in VS Code/JetBrains with the
+                       Continue extension installed. Add a model in
+                       .continue/config.yaml first (left commented out --
+                       API keys are per-person, not part of the template).
      - Obsidian:      (optional) Open folder as vault > pick the "Vault" folder.
      - Graph:         (optional) open graphify-out/graph.html in a browser once
                        it's been built.
@@ -171,7 +176,9 @@ writes real implementation code.
  6. DAY-TO-DAY: COMMANDS
 ------------------------------------------------------------------------------
 
-In Cursor type "/" in chat; in Claude Code type "/". Same commands in both:
+In Cursor type "/" in chat; in Claude Code type "/". Same commands in both --
+and the same 10 exist as Continue prompts (type "/" in Continue's chat too),
+defined in .continue/config.yaml:
 
   /plan           Turn requirements into a trackable .docs/ prompt plan (do this
                   FIRST for any new project/module/feature -- see section 5).
@@ -200,6 +207,21 @@ Typical flow (small task on existing code):
 
 Skills are deeper playbooks the agent follows. Invoke by name, e.g.:
   "Use the scaffold-feature skill to add a checkout page."
+
+Continue has no auto-invoked skill system -- .continue/rules/00-core.md tells
+it to open and follow the matching .cursor/skills/<name>/SKILL.md file
+directly instead (same file, not a copy). Say "read and follow the
+scaffold-feature skill file" if it doesn't pick this up on its own.
+
+Note the difference for RULES (as opposed to skills): Cursor auto-applies
+.cursor/rules/lang-*.mdc, frontend.mdc, and markdown-style.mdc per file type
+with no prompting needed. Continue has that same glob-based auto-apply
+mechanism, but only for files inside its own .continue/rules/ folder, so
+those idiom rules are mirrored there too (.continue/rules/lang-*.md,
+frontend.md, markdown-style.md -- same globs, same content). Edit the
+.cursor/ versions (they're canonical) and copy the change across if you tweak
+an idiom. Claude Code has neither mechanism; it just leans on CLAUDE.md
+pointing back at AGENTS.md.
 
   setup-tooling       Bootstrap python -> uv -> graphify (+Obsidian). Runs
                        automatically the first time; safe to re-run.
@@ -235,7 +257,8 @@ In .claude/agents/ :
  9. MCP SERVERS
 ------------------------------------------------------------------------------
 
-Configured for both agents (in .mcp.json and .cursor/mcp.json):
+Configured identically in all three places (.mcp.json, .cursor/mcp.json, and
+.continue/mcpServers/mcp.json -- Continue accepts that same JSON shape):
   filesystem  -> read/write the Vault          (needs npx / Node)
   git         -> inspect repo history          (needs uvx)
   fetch       -> fetch web pages               (needs uvx)
@@ -254,9 +277,10 @@ The conventions live in ONE place:
   - Vault/Context/Conventions.md
   - project.yml
 
-.cursor/ and .claude/ are thin pointers to those. So if two people use different
-IDEs on the same repo, they get the same conventions and behavior. To change a
-rule for everyone, edit AGENTS.md / Conventions.md (not the per-tool files).
+.cursor/, .claude/, and .continue/ are thin pointers to those. So if two people
+use different IDEs on the same repo, they get the same conventions and
+behavior. To change a rule for everyone, edit AGENTS.md / Conventions.md (not
+the per-tool files).
 
 The same applies to the .docs/ prompt-plan registries (section 5): they are
 version-controlled and shared, so two people on two different IDEs still see
@@ -268,7 +292,8 @@ the identical PENDING/DONE state and never duplicate work.
 ------------------------------------------------------------------------------
 
   1. Copy the Template folder into the new repo.
-  2. Update the vault paths in .mcp.json and .cursor/mcp.json.
+  2. Update the vault paths in .mcp.json, .cursor/mcp.json, and
+     .continue/mcpServers/mcp.json (all three).
   3. Reset/adjust project.yml (or leave defaults).
   4. Run /plan with your requirements to get a tracked build-out plan, then
      /init (greenfield) or /context (existing code) to start working.
@@ -279,8 +304,18 @@ the identical PENDING/DONE state and never duplicate work.
 ------------------------------------------------------------------------------
 
 - Skills/commands don't show up:
-    Make sure you opened the Template folder itself (so .cursor/ and .claude/ are
-    at the project root). Restart the IDE if needed.
+    Make sure you opened the Template folder itself (so .cursor/, .claude/, and
+    .continue/ are at the project root). Restart the IDE if needed.
+
+- Continue: no model responds / "no models configured":
+    .continue/config.yaml ships with models: commented out on purpose (API
+    keys are per-person). Uncomment one provider block and add your key, or
+    add a model via the Continue hub in the sidebar.
+
+- Continue: /plan (or another prompt) doesn't show up:
+    Confirm .continue/config.yaml loaded without a YAML error (check the
+    Continue output panel), and that you're in the same folder that contains
+    .continue/.
 
 - MCP server won't start:
     "filesystem" needs Node (npx). "git"/"fetch" need uv (uvx). Install the one

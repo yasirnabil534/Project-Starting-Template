@@ -2,8 +2,9 @@
 # project.yml — single source of truth for this project's stack & conventions.
 #
 # Works for FRONTEND, BACKEND, or FULL-STACK projects (full-stack is the common
-# case). Tool-agnostic: Cursor, Claude Code, and anything reading AGENTS.md use
-# it, which is why multiple people on multiple IDEs get the SAME behavior.
+# case). Tool-agnostic: Cursor, Claude Code, Continue, and anything reading
+# AGENTS.md use it, which is why multiple people on multiple IDEs get the
+# SAME behavior.
 #
 # Everything is OPTIONAL. Leave a value empty or "auto" and the agent detects it
 # from the repo; if detection finds nothing, the `defaults:` block applies. With

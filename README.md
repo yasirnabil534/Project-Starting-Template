@@ -32,8 +32,8 @@ case) — any language and framework. The frontend tier targets **web**
    Obsidian to browse it. The Obsidian app is only a viewer; agents work with the
    underlying markdown directly.
 4. **`AGENTS.md`** — the shared, tool-agnostic source of truth for the protocol
-   and conventions. `.cursor/` and `.claude/` are thin shims that defer to it, so
-   every IDE and teammate behaves the same way.
+   and conventions. `.cursor/`, `.claude/`, and `.continue/` are thin shims that
+   defer to it, so every IDE and teammate behaves the same way.
 
 ## Layout
 
@@ -67,6 +67,14 @@ Template/
 │   ├── agents/          # context-keeper, feature-builder, reviewer
 │   ├── commands/        # same commands
 │   └── settings.json    # permissions + post-edit hook
+├── .continue/           # Continue.dev shim (no auto-invoked skills; rules
+│   │                    #   point at .cursor/skills/*/SKILL.md instead)
+│   ├── config.yaml      # models (user-filled), context providers, prompts
+│   ├── rules/           # 00-core.md (shim → AGENTS.md, always on) +
+│   │                    #   lang-*.md / frontend.md / markdown-style.md —
+│   │                    #   glob-scoped mirrors of .cursor/rules/*.mdc, so
+│   │                    #   Continue auto-applies idioms per file type too
+│   └── mcpServers/mcp.json  # same 3 servers as .mcp.json / .cursor/mcp.json
 ├── Vault/               # open THIS folder in Obsidian — PRESCRIPTIVE half only
 │   ├── Home.md
 │   ├── Changelog.md     # ← human-facing: what shipped, newest first
@@ -101,9 +109,13 @@ Template/
 4. **Cursor**: open `Template/`. It loads rules, skills, commands, hooks, MCP.
 5. **Claude Code**: run `claude` in `Template/`. It reads `CLAUDE.md`, `AGENTS.md`,
    skills, agents, commands, and `.mcp.json`.
-6. Given requirements for a new project or a large feature, start with `/plan`
+6. **Continue**: open `Template/` in VS Code/JetBrains with the Continue
+   extension installed. It reads `.continue/config.yaml` + `.continue/rules/`
+   + `.continue/mcpServers/mcp.json`. Add your own model first (`config.yaml`
+   leaves `models:` commented out — API keys are per-person).
+7. Given requirements for a new project or a large feature, start with `/plan`
    to get a trackable prompt list before any code is written (see below).
-7. Start a coding task with `/context` (or "use the load-context skill"); finish
+8. Start a coding task with `/context` (or "use the load-context skill"); finish
    with `/sync-context` to regenerate the graph and keep the vault accurate.
 
 ## Planning before building (`/plan`)
@@ -162,8 +174,8 @@ way prose notes could.
 
 ## MCP servers
 
-Configured for both agents (need `npx` for Node-based and `uvx` for Python-based
-servers on your `PATH`):
+Configured identically for all three agents (need `npx` for Node-based and
+`uvx` for Python-based servers on your `PATH`):
 
 | Server       | Runner | Purpose                              |
 |--------------|--------|--------------------------------------|
@@ -171,12 +183,35 @@ servers on your `PATH`):
 | `git`        | uvx    | Inspect repo history                 |
 | `fetch`      | uvx    | Fetch web pages                      |
 
+Defined three times, once per tool (`.mcp.json`, `.cursor/mcp.json`,
+`.continue/mcpServers/mcp.json`), because each tool expects its own file —
+Continue happens to accept the same JSON shape Cursor/Claude use, so it's a
+straight copy, not a re-derivation.
+
 Optional **Obsidian** MCP (read/write the vault via the Local REST API plugin) is
 documented in `.claude/CLAUDE.md` — add your API key locally; never commit it.
 
+## Rules across the three tools
+
+Cursor natively auto-applies `.cursor/rules/*.mdc` by file glob (a `.py` file
+pulls in `lang-python.mdc`, a `.tsx` file pulls in `frontend.mdc`, etc.).
+Continue has the identical mechanism, but can only load rules from its own
+`.continue/rules/` folder, so the language/frontend/markdown-style rules are
+mirrored there (`lang-*.md`, `frontend.md`, `markdown-style.md`) — same
+globs, same content, just Continue's frontmatter shape. **`.cursor/rules/*.mdc`
+is canonical; if you edit one, mirror the change into the matching
+`.continue/rules/*.md` file.** Claude Code has no glob-scoped rule loader at
+all, so `CLAUDE.md` just points at `AGENTS.md` and the agent is expected to
+apply the right idioms from context. Skills (`write-prompt-plan`, `refactor`,
+etc.) are the opposite: those stay single-source in `.cursor/skills/` /
+`.claude/skills/` and Continue's `00-core.md` just tells the model to open
+them directly, because they're long playbooks read on demand rather than
+short idioms injected into every request.
+
 ## Reusing across projects
 
-Copy this folder into a new repo, then update the hardcoded vault paths in
-`.mcp.json` and `.cursor/mcp.json`, and reset `project.yml`. Because conventions
-live in `AGENTS.md` + `Vault/Context/Conventions.md`, every project and teammate
-inherits the same behavior.
+Copy this folder into a new repo, then update the hardcoded vault/repo paths in
+**all three** MCP files (`.mcp.json`, `.cursor/mcp.json`,
+`.continue/mcpServers/mcp.json`), and reset `project.yml`. Because conventions
+live in `AGENTS.md` + `Vault/Context/Conventions.md`, every project, tool, and
+teammate inherits the same behavior.

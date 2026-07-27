@@ -1,9 +1,10 @@
 # Agent Guidance (shared source of truth)
 
-Instructions for **any** AI agent working in this repo — Cursor, Claude Code, or
-anything else that reads `AGENTS.md`. Tool-specific files (`.cursor/rules/`,
-`.claude/CLAUDE.md`) are thin shims that defer to this file. Everyone on the team
-gets the same behavior because the rules live here, once.
+Instructions for **any** AI agent working in this repo — Cursor, Claude Code,
+Continue, or anything else that reads `AGENTS.md`. Tool-specific files
+(`.cursor/rules/`, `.claude/CLAUDE.md`, `.continue/rules/`) are thin shims that
+defer to this file. Everyone on the team gets the same behavior because the
+rules live here, once.
 
 ## 0. The context system is hybrid: Graphify + Vault
 
@@ -105,7 +106,15 @@ an API, update both the server and its callers, and reflect it in
 ## 4. Conventions (apply regardless of tier or language)
 
 - Follow `Vault/Context/Conventions.md` as the canonical guide; language idioms
-  are in `.cursor/rules/lang-*.mdc` and frontend idioms in `frontend.mdc`.
+  are in `.cursor/rules/lang-*.mdc`, frontend idioms in `frontend.mdc`, and
+  vault markdown style in `markdown-style.mdc`. Cursor auto-applies these by
+  file-glob natively. Continue gets the same auto-apply-by-glob behavior via
+  mirrored copies in `.continue/rules/lang-*.md` / `frontend.md` /
+  `markdown-style.md` (Continue can only load rules from its own
+  `.continue/rules/` folder, not arbitrary paths) -- if you edit one side,
+  mirror the change to the other so they don't drift. Claude Code has no
+  glob-scoped rule loader, so it relies on `CLAUDE.md` pointing here and the
+  agent applying idioms manually.
 - Match existing code style in a file over any global preference.
 - Small, focused changes; no unrelated refactors.
 - Tests use the `conventions.test_framework` from `project.yml`.

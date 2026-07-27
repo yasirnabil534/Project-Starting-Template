@@ -15,7 +15,7 @@ START OF FILE
 # Architecture: {ARCHITECTURE_PATTERN}
 # ─────────────────────────────────────────────────────────────────────────────
 # IDE SETUP (do this once before running any prompt):
-# 1. Open {SETUP_SCOPE} in Cursor / Claude Code / VS Code + Copilot.
+# 1. Open {SETUP_SCOPE} in Cursor / Claude Code / Continue / VS Code + Copilot.
 #    {SETUP_NOTES — e.g. "gives the AI access to both the old and new project
 #    at once" for a migration, or just the repo root for a greenfield build.}
 #
