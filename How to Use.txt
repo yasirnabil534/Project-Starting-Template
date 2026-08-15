@@ -38,12 +38,17 @@ either to look, but you never have to.
 a) Copy this whole "Template" folder into your new (or existing) project, OR work
    directly inside it.
 
-b) Fix the three hard-coded vault paths so MCP can find the vault:
+b) Nothing to edit for MCP. The three MCP config files --
      - .mcp.json                      (used by Claude Code)
      - .cursor/mcp.json               (used by Cursor)
      - .continue/mcpServers/mcp.json  (used by Continue)
-   Change the path "D:\\Learnings\\Template\\Vault" to wherever your Vault folder
-   actually lives, in all three files.
+   -- use paths RELATIVE to the project root ("Vault" and "."), so they work
+   wherever you copy the folder. Do not replace them with absolute paths: that
+   is what broke MCP for everyone except the original author.
+
+   Note: .claude/settings.local.json may list these servers under
+   "disabledMcpjsonServers". If MCP seems dead, check there first -- that file
+   is per-machine and overrides the configs above.
 
 c) Bootstrap the tooling -- agents do this AUTOMATICALLY the first time you use
    the template on a machine (say "set up tooling" if you want to trigger it

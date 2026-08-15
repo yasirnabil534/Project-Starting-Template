@@ -210,8 +210,11 @@ short idioms injected into every request.
 
 ## Reusing across projects
 
-Copy this folder into a new repo, then update the hardcoded vault/repo paths in
-**all three** MCP files (`.mcp.json`, `.cursor/mcp.json`,
-`.continue/mcpServers/mcp.json`), and reset `project.yml`. Because conventions
-live in `AGENTS.md` + `Vault/Context/Conventions.md`, every project, tool, and
-teammate inherits the same behavior.
+Copy this folder into a new repo and reset `project.yml`. That's it — the three
+MCP files (`.mcp.json`, `.cursor/mcp.json`, `.continue/mcpServers/mcp.json`) use
+**paths relative to the project root**, so they work wherever the folder lands
+and need no editing. (They used to hardcode one machine's absolute path, which
+silently broke MCP for everyone else; keep them relative.)
+
+Because conventions live in `AGENTS.md` + `Vault/Context/Conventions.md`, every
+project, tool, and teammate inherits the same behavior.
